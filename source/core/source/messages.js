@@ -1086,22 +1086,49 @@ var gca_messages = {
 	},
 	
 	// Spam/Ad Blocker
-	// If you are looking at the code to bypass it, you should know that we can patch it too	
+	// If you are looking at the code to bypass it, you should know that we can patch it too
 	spamDetector: function() {
 
-		// Normalize text 
+		// Normalize text
 		const normalizeSpamText = (text) => {
 			return text
-				.normalize("NFD")                  
-				.replace(/[\u0300-\u036f]/g, "")   
-				.replace(/[.\-_\s]+/g, "")         
+				.normalize("NFKD")
+				.toLowerCase()
+
+				// Remove diacritics and combining marks
+				.replace(/\p{M}/gu, "")
+
+				// Normalize common Unicode homoglyphs (Cyrillic)
+				.replace(/[а]/g, "a")
+				.replace(/[е]/g, "e")
+				.replace(/[ё]/g, "e")
+				.replace(/[о]/g, "o")
+				.replace(/[р]/g, "p")
+				.replace(/[с]/g, "c")
+				.replace(/[х]/g, "x")
+				.replace(/[і]/g, "i")
+				.replace(/[у]/g, "y")
+				.replace(/[к]/g, "k")
+				.replace(/[м]/g, "m")
+				.replace(/[т]/g, "t")
+				.replace(/[в]/g, "b")
+				.replace(/[н]/g, "h")
+				.replace(/[ѕ]/g, "s")
+				.replace(/[ј]/g, "j")
+
+				// Replace numbers with similar letters
 				.replace(/0/g, "o")
 				.replace(/1/g, "l")
 				.replace(/3/g, "e")
 				.replace(/4/g, "a")
 				.replace(/5/g, "s")
 				.replace(/7/g, "t")
-				.toLowerCase();
+
+				// Remove invisible Unicode characters
+				.replace(/[\p{Cf}\u034F]/gu, "")
+
+				// Remove spaces, punctuation and symbols
+				.replace(/[^\p{L}\p{N}$€]+/gu, "");
 		};
 
 		// Words filter
